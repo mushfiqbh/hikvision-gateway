@@ -1,0 +1,45 @@
+{
+  "name": "hikvision-gateway",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "build": {
+    "appId": "com.ms3t.hikvisiongateway",
+    "productName": "Hikvision Gateway",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "mushfiqbh",
+        "repo": "hikvision-gateway"
+      }
+    ],
+    "files": [
+      "**/*",
+      "backend/**/*"
+    ]
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.12.2",
+    "csv-parse": "^6.1.0",
+    "dayjs": "^1.11.18",
+    "dotenv": "^17.2.3",
+    "electron-updater": "^6.6.2",
+    "express": "^5.1.0",
+    "form-data": "^4.0.0",
+    "node-cron": "^3.0.3",
+    "winston": "^3.18.3"
+  },
+  "devDependencies": {
+    "electron": "^38.4.0",
+    "electron-builder": "^26.0.12"
+  }
+}

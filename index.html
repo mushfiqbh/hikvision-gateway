@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Hikvision Gateway (Developed by MS3 Technology BD)</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <main>
+        <section id="homePanel" class="tab-panel">
+          <div class="container">
+            <h1>Hikvision Gateway</h1>
+
+            <div class="status-grid">
+              <div class="status-card">
+                <h2>System Status</h2>
+                <ul class="status-list">
+                  <li>
+                    <span class="status-label">Integration Endpoint</span>
+                    <span class="status-value" id="statusEndpoint">—</span>
+                  </li>
+                  <li>
+                    <span class="status-label">CSV Directory / File</span>
+                    <span class="status-value" id="statusCsv">—</span>
+                  </li>
+
+                  <li>
+                    <span class="status-label">Last Successful Upload</span>
+                    <span class="status-value" id="statusLastUpload">—</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <h2 style="font-size: 16px; margin-top: 1em;">Configuration</h2>
+
+            <div class="form-grid">
+              <div class="form-row full picker-row">
+                <label for="csvDirectory">CSV Directory</label>
+                <div class="picker">
+                  <input
+                    id="csvDirectory"
+                    name="csvDirectory"
+                    type="text"
+                    placeholder="C:/Users/HP/Downloads/AcsRecords"
+                  />
+                  <button
+                    type="button"
+                    class="small secondary"
+                    id="csvDirectoryBrowse"
+                  >
+                    Browse…
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+              <div id="messageRow" hidden>
+                <p id="message"></p>
+              </div>
+
+              <div class="actions">
+                <button type="button" data-action="save">Save Changes</button>
+                <button id="checkUpdates" style="background-color: #fff; color: #2563eb;">
+                  Check for updates
+                </button>
+                <div id="homeMessage" aria-live="polite" style="font-size: small;"></div>
+              </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
