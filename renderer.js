@@ -134,69 +134,6 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    // Check for updates wiring
-    const checkBtn = $id("checkUpdates");
-    const homeMsg = $id("homeMessage");
-    let unsubscribeUpdates = null;
-
-    if (window.updateAPI && typeof window.updateAPI.onEvent === "function") {
-      unsubscribeUpdates = window.updateAPI.onEvent((data) => {
-        if (!homeMsg) return;
-        switch (data && data.status) {
-          case "available":
-            homeMsg.textContent = "Update available — downloading...";
-            break;
-          case "downloaded":
-            homeMsg.textContent = `Update downloaded: ${data.version || ""}`;
-            break;
-          case "not-available":
-            homeMsg.textContent = "No update available";
-            break;
-          case "error":
-            homeMsg.textContent = `Update error: ${data.message || data}`;
-            break;
-          default:
-            homeMsg.textContent = "";
-        }
-      });
-    }
-
-    if (checkBtn) {
-      checkBtn.addEventListener("click", async (event) => {
-        event.preventDefault();
-        if (
-          !window.updateAPI ||
-          typeof window.updateAPI.checkForUpdates !== "function"
-        ) {
-          if (homeMsg) homeMsg.textContent = "Update API not available";
-          return;
-        }
-        checkBtn.disabled = true;
-        if (homeMsg) homeMsg.textContent = "Checking for updates...";
-        try {
-          const response = await window.updateAPI.checkForUpdates();
-          if (!response || !response.ok) {
-            homeMsg.textContent = `Check failed: ${
-              response && response.error ? response.error : "unknown"
-            }`;
-          } else {
-            const info = response.info || {};
-            if (info.updateInfo && info.updateInfo.version)
-              homeMsg.textContent = `Checked — ${info.updateInfo.version}`;
-            else homeMsg.textContent = "Check completed";
-          }
-        } catch (error) {
-          console.error("checkUpdates failed", error);
-          if (homeMsg)
-            homeMsg.textContent = `Check failed: ${
-              error && error.message ? error.message : error
-            }`;
-        } finally {
-          checkBtn.disabled = false;
-        }
-      });
-    }
-
     // Save button wiring
     document.querySelectorAll('[data-action="save"]').forEach((btn) => {
       btn.addEventListener("click", handleSave);
@@ -229,9 +166,5 @@
 
     loadConfig();
     setInterval(refreshSystemStatus, 30000); // refresh every 30s
-
-    window.addEventListener("beforeunload", () => {
-      if (typeof unsubscribeUpdates === "function") unsubscribeUpdates();
-    });
   });
 })();
