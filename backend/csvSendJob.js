@@ -2,6 +2,7 @@ const winston = require("winston");
 const { loadConfig, INTEGRATION_ENDPOINT } = require("./configManager");
 const {
   sendDailyCsvData,
+  resendUnsentCsvs,
   CsvFileNotFoundError,
   CsvEndpointMissingError,
   CsvDirectoryMissingError,
@@ -60,6 +61,9 @@ async function runCsvSendJob(overrides = {}) {
 
   isJobRunning = true;
   try {
+    // 4) Resend unsent files
+    await resendUnsentCsvs(options.endpoint, options.timeoutMs);
+
     const result = await sendDailyCsvData(options);
     if (result) {
       const config = loadConfig();
