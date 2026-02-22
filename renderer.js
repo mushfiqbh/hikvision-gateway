@@ -65,6 +65,26 @@
     if ($CSVDir) $CSVDir.value = configState.CSV_UPLOAD_DIR || "";
 
     updateHomeStatus();
+    updateJobStatus();
+  }
+
+  function updateJobStatus() {
+    if (!configState) return;
+
+    const $lastJobStatus = $id("lastJobStatus");
+    const $jobStatus = $id("jobStatus");
+    if (!$lastJobStatus || !$jobStatus) return;
+
+    if (configState.LAST_UPLOAD_STATUS) {
+      $lastJobStatus.removeAttribute("hidden");
+      const time = configState.LAST_UPLOAD_TIME ? new Date(configState.LAST_UPLOAD_TIME).toLocaleString() : "Unknown time";
+      $jobStatus.textContent = `[${time}] ${configState.LAST_UPLOAD_MESSAGE || ""}`;
+      
+      $lastJobStatus.classList.remove("success", "error");
+      $lastJobStatus.classList.add(configState.LAST_UPLOAD_STATUS);
+    } else {
+      $lastJobStatus.setAttribute("hidden", "");
+    }
   }
 
   async function loadConfig() {
@@ -165,6 +185,15 @@
     }
 
     loadConfig();
+    
+    if (window.jobAPI) {
+      window.jobAPI.onStatusUpdate((latestConfig) => {
+        configState = latestConfig;
+        updateHomeStatus();
+        updateJobStatus();
+      });
+    }
+
     setInterval(refreshSystemStatus, 30000); // refresh every 30s
   });
 })();

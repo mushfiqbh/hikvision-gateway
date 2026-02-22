@@ -18,6 +18,8 @@ const INTEGRATION_ENDPOINT = "https://cloud.barnomala.com/api/attendance/receive
 const defaultConfig = {
   CSV_UPLOAD_DIR: "C:/Program Files/HikCentral/VSM Servers/SYS",
   LAST_UPLOAD_TIME: null,
+  LAST_UPLOAD_STATUS: null,
+  LAST_UPLOAD_MESSAGE: null,
 };
 
 function loadConfig() {
@@ -44,8 +46,8 @@ function saveConfig(newConfig) {
       // ignore mkdir errors and let write fail if necessary
     }
     // Only save persistent fields, ignore fixed constants
-    const { CSV_UPLOAD_DIR, LAST_UPLOAD_TIME } = newConfig;
-    const sanitized = { CSV_UPLOAD_DIR, LAST_UPLOAD_TIME };
+    const { CSV_UPLOAD_DIR, LAST_UPLOAD_TIME, LAST_UPLOAD_STATUS, LAST_UPLOAD_MESSAGE } = newConfig;
+    const sanitized = { CSV_UPLOAD_DIR, LAST_UPLOAD_TIME, LAST_UPLOAD_STATUS, LAST_UPLOAD_MESSAGE };
     
     fs.writeFileSync(CONFIG_PATH, JSON.stringify(sanitized, null, 2), "utf-8");
   } catch (error) {

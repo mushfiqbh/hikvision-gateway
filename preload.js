@@ -22,3 +22,12 @@ contextBridge.exposeInMainWorld('updateAPI', {
  contextBridge.exposeInMainWorld("statuscheckAPI", {
    check: () => ipcRenderer.invoke("status:check"),
  });
+
+ contextBridge.exposeInMainWorld("jobAPI", {
+   run: () => ipcRenderer.invoke("job:run"),
+   onStatusUpdate: (cb) => {
+     const listener = (_, data) => cb(data);
+     ipcRenderer.on("job:status-update", listener);
+     return () => ipcRenderer.removeListener("job:status-update", listener);
+   },
+ });

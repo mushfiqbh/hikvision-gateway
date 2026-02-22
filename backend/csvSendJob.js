@@ -1,5 +1,5 @@
 const winston = require("winston");
-const { loadConfig, INTEGRATION_ENDPOINT } = require("./configManager");
+const { loadConfig, saveConfig, INTEGRATION_ENDPOINT } = require("./configManager");
 const {
   sendDailyCsvData,
   resendUnsentCsvs,
@@ -40,7 +40,7 @@ function resolveOptions(overrides = {}) {
   };
 }
 
-async function runCsvSendJob(overrides = {}) {
+async function runCsvSendJob(overrides = {}, onFinish) {
   if (isJobRunning) {
     logger.warn("CSV send job skipped because the previous run is still in progress");
     return;
@@ -68,26 +68,38 @@ async function runCsvSendJob(overrides = {}) {
     if (result) {
       const config = loadConfig();
       config.LAST_UPLOAD_TIME = new Date().toISOString();
-      const { saveConfig } = require("./configManager");
+      config.LAST_UPLOAD_STATUS = "success";
+      config.LAST_UPLOAD_MESSAGE = "Data sent successfully";
       saveConfig(config);
     }
   } catch (error) {
+    const config = loadConfig();
+    config.LAST_UPLOAD_TIME = new Date().toISOString();
+    config.LAST_UPLOAD_STATUS = "error";
     if (error instanceof CsvFileNotFoundError) {
       logger.warn("CSV file for data send not found", {
         directory: options.directory,
         day: error.referenceDate,
       });
+      config.LAST_UPLOAD_MESSAGE = "CSV file not found";
     } else if (error instanceof CsvEndpointMissingError) {
       logger.error("CSV data send skipped because endpoint is missing in configuration");
+      config.LAST_UPLOAD_MESSAGE = "Endpoint is missing";
     } else if (error instanceof CsvDirectoryMissingError) {
       logger.error("CSV data send skipped because directory is missing in configuration");
+      config.LAST_UPLOAD_MESSAGE = "Directory is missing";
     } else {
       logger.error("CSV send job failed", {
         message: error.message,
       });
+      config.LAST_UPLOAD_MESSAGE = `Failed: ${error.message}`;
     }
+    saveConfig(config);
   } finally {
     isJobRunning = false;
+    if (typeof onFinish === "function") {
+      onFinish(loadConfig());
+    }
   }
 }
 

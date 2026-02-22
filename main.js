@@ -9,6 +9,7 @@ const {
   reloadIntegration,
   stopIntegrationManager,
 } = require("./backend/integrationManager");
+const { runCsvSendJob } = require("./backend/csvSendJob");
 const { autoUpdater } = require("electron-updater");
 
 let mainWindow = null;
@@ -16,13 +17,28 @@ let tray = null;
 let isQuiting = false;
 
 ipcMain.handle("config:get", () => loadConfig());
-ipcMain.handle("config:save", (_, data) => {
+
+async function runJobAndNotify() {
+  await runCsvSendJob({}, (latestConfig) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("job:status-update", latestConfig);
+    }
+  });
+}
+
+ipcMain.handle("config:save", async (_, data) => {
   const current = loadConfig();
   const nextConfig = { ...current, ...data };
   saveConfig(nextConfig);
   reloadIntegration();
+  
+  // Trigger immediate retry of job after saving new config and notify UI when done
+  runJobAndNotify();
+  
   return nextConfig;
 });
+
+ipcMain.handle("job:run", () => runJobAndNotify());
 ipcMain.handle("dialog:select-directory", async (_event, defaultPath = "") => {
   const result = await dialog.showOpenDialog({
     properties: ["openDirectory"],

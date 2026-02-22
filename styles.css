@@ -92,3 +92,43 @@ button[disabled]{opacity:0.6;cursor:not-allowed}
 .flex-row > .form-row {
   flex: 1;
 }
+
+.job-status-container {
+  margin-top: 1.5rem;
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid #e6e9ee;
+}
+
+.job-status-container.success {
+  background-color: #f6ffed;
+  border-color: #b7eb8f;
+}
+
+.job-status-container.error {
+  background-color: #fff1f0;
+  border-color: #ffa39e;
+}
+
+.job-status-title {
+  font-size: 14px;
+  margin: 0 0 6px 0;
+  font-weight: 600;
+  color: #111827;
+}
+
+.job-status-container.success .job-status-title {
+  color: #389e0d;
+}
+
+.job-status-container.error .job-status-title {
+  color: #cf1322;
+}
+
+.job-status-text {
+  font-family: monospace;
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.4;
+  color: #4b5563;
+}
